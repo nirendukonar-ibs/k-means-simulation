@@ -1,27 +1,54 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Lato:wght@300;400;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --navy: #0F1B2D;
+  --panel: #1A2E4A;
+  --grid: #1E3A5F;
+  --coral: #E8593C;
+  --teal: #1D9E75;
+  --amber: #EF9F27;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  background-color: #0F1B2D;
+  color: white;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+* {
+  box-sizing: border-box;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+.font-montserrat {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+}
+
+.font-lato {
+  font-family: 'Lato', sans-serif;
+}
+
+.font-mono-lato {
+  font-family: 'Courier New', monospace;
+}
+
+.slide-container {
+  width: 100vw;
+  height: 100vh;
+  background-color: #0F1B2D;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Custom scrollbar hidden */
+::-webkit-scrollbar {
+  display: none;
 }

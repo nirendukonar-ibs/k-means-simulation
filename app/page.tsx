@@ -1,101 +1,184 @@
-import Image from "next/image";
+'use client';
+
+import { useState, useEffect, useCallback } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import dynamic from 'next/dynamic';
+
+// Dynamic imports to avoid SSR issues with D3
+const Slide01 = dynamic(() => import('@/components/slides/Slide01'), { ssr: false });
+const Slide02 = dynamic(() => import('@/components/slides/Slide02'), { ssr: false });
+const Slide03 = dynamic(() => import('@/components/slides/Slide03'), { ssr: false });
+const Slide04 = dynamic(() => import('@/components/slides/Slide04'), { ssr: false });
+const Slide05 = dynamic(() => import('@/components/slides/Slide05'), { ssr: false });
+const Slide06 = dynamic(() => import('@/components/slides/Slide06'), { ssr: false });
+const Slide07 = dynamic(() => import('@/components/slides/Slide07'), { ssr: false });
+const Slide08 = dynamic(() => import('@/components/slides/Slide08'), { ssr: false });
+const Slide09 = dynamic(() => import('@/components/slides/Slide09'), { ssr: false });
+const Slide10 = dynamic(() => import('@/components/slides/Slide10'), { ssr: false });
+const Slide11 = dynamic(() => import('@/components/slides/Slide11'), { ssr: false });
+const Slide12 = dynamic(() => import('@/components/slides/Slide12'), { ssr: false });
+
+const SLIDES = [
+  Slide01, Slide02, Slide03, Slide04,
+  Slide05, Slide06, Slide07, Slide08,
+  Slide09, Slide10, Slide11, Slide12,
+];
+
+const SLIDE_TITLES = [
+  'Title', 'Raw Data', 'Choose K', 'Init Centroids',
+  'Assign (1)', 'Recalculate (1)', 'Assign (2)', 'Recalculate (2)',
+  'Assign (3)', 'Convergence', 'Interpretation', 'Elbow Method',
+];
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [showNav, setShowNav] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const goNext = useCallback(() => {
+    setCurrentSlide(s => Math.min(s + 1, SLIDES.length - 1));
+  }, []);
+
+  const goPrev = useCallback(() => {
+    setCurrentSlide(s => Math.max(s - 1, 0));
+  }, []);
+
+  const goTo = useCallback((index: number) => {
+    setCurrentSlide(index);
+    setShowNav(false);
+  }, []);
+
+  useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+        e.preventDefault();
+        goNext();
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        goPrev();
+      }
+      if (e.key === 'Escape') {
+        setShowNav(v => !v);
+      }
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [goNext, goPrev]);
+
+  const SlideComponent = SLIDES[currentSlide];
+
+  return (
+    <div
+      className="w-screen h-screen overflow-hidden bg-[#0F1B2D] relative select-none"
+      onClick={goNext}
+    >
+      <AnimatePresence mode="wait">
+        <div key={currentSlide} className="w-full h-full">
+          <SlideComponent />
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+      </AnimatePresence>
+
+      {/* Navigation controls */}
+      <div
+        className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-3 z-50"
+        onClick={e => e.stopPropagation()}
+      >
+        <button
+          onClick={goPrev}
+          disabled={currentSlide === 0}
+          className="w-9 h-9 rounded-full flex items-center justify-center text-white transition-all"
+          style={{
+            backgroundColor: currentSlide === 0 ? '#1E3A5F50' : '#1E3A5F',
+            opacity: currentSlide === 0 ? 0.4 : 1,
+          }}
+          title="Previous slide (← arrow)"
         >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+          ‹
+        </button>
+
+        {/* Slide dots */}
+        <div className="flex gap-1.5">
+          {SLIDES.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => goTo(i)}
+              className="rounded-full transition-all duration-300"
+              style={{
+                width: i === currentSlide ? 20 : 6,
+                height: 6,
+                backgroundColor: i === currentSlide ? '#1D9E75' : '#1E3A5F',
+              }}
+              title={`Slide ${i + 1}: ${SLIDE_TITLES[i]}`}
+            />
+          ))}
+        </div>
+
+        <button
+          onClick={goNext}
+          disabled={currentSlide === SLIDES.length - 1}
+          className="w-9 h-9 rounded-full flex items-center justify-center text-white transition-all"
+          style={{
+            backgroundColor: currentSlide === SLIDES.length - 1 ? '#1E3A5F50' : '#1E3A5F',
+            opacity: currentSlide === SLIDES.length - 1 ? 0.4 : 1,
+          }}
+          title="Next slide (→ arrow)"
         >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+          ›
+        </button>
+
+        {/* Menu button */}
+        <button
+          onClick={() => setShowNav(v => !v)}
+          className="w-9 h-9 rounded-full flex items-center justify-center text-white ml-2"
+          style={{ backgroundColor: '#1E3A5F' }}
+          title="Slide menu (Esc)"
         >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+          ☰
+        </button>
+      </div>
+
+      {/* Click hint on first slide */}
+      {currentSlide === 0 && (
+        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 text-[#4A6080] text-xs font-lato animate-pulse pointer-events-none">
+          Click anywhere or press → to advance
+        </div>
+      )}
+
+      {/* Slide nav overlay */}
+      {showNav && (
+        <div
+          className="absolute inset-0 z-50 flex items-center justify-center"
+          style={{ backgroundColor: 'rgba(15,27,45,0.92)' }}
+          onClick={() => setShowNav(false)}
+        >
+          <div
+            className="rounded-2xl p-6 max-w-2xl w-full mx-4"
+            style={{ backgroundColor: '#1A2E4A', border: '1px solid #1E3A5F' }}
+            onClick={e => e.stopPropagation()}
+          >
+            <h2 className="font-montserrat text-white text-xl mb-4">Slide Navigator</h2>
+            <div className="grid grid-cols-3 gap-2">
+              {SLIDE_TITLES.map((title, i) => (
+                <button
+                  key={i}
+                  onClick={() => goTo(i)}
+                  className="p-3 rounded-lg text-left transition-all"
+                  style={{
+                    backgroundColor: i === currentSlide ? '#1D9E7530' : '#0F1B2D',
+                    border: i === currentSlide ? '1.5px solid #1D9E75' : '1px solid #1E3A5F',
+                  }}
+                >
+                  <div className="text-xs text-[#6A8FAF] font-lato mb-0.5">Slide {i + 1}</div>
+                  <div className="text-sm text-white font-lato">{title}</div>
+                </button>
+              ))}
+            </div>
+            <p className="text-xs text-[#4A6080] mt-4 font-lato">
+              Click a slide to jump · Press Esc to close · Arrow keys to navigate · Click anywhere to advance
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
